@@ -4,25 +4,37 @@ from ddgs import DDGS
 
 
 def search_web(topic):
-    """Search the web for information about a research topic."""
     results = []
 
     with DDGS() as ddgs:
-        search_results = ddgs.text(topic, max_results=5)
+        search_results = list(ddgs.text(topic, max_results=5))
 
         for result in search_results:
-            results.append(
-                f"Title: {result['title']}\n"
-                f"URL: {result['href']}\n"
-                f"Information: {result['body']}"
-            )
+            results.append({
+                "title": result.get("title", "Untitled source"),
+                "url": result.get("href", ""),
+                "information": result.get("body", "")
+            })
 
-    return "\n\n".join(results)
+    return results
 
 
 def generate_research_report(topic, api_key):
     if not api_key:
         raise ValueError("Gemini API key is not configured.")
+
+    sources = search_web(topic)
+
+    if not sources:
+        raise ValueError("No web search results were found.")
+
+    source_text = "\n\n".join(
+        f"Title: {source['title']}\n"
+        f"URL: {source['url']}\n"
+        f"Information: {source['information']}"
+        for source in sources
+    )
+
     llm = LLM(
         model="gemini/gemini-2.5-flash",
         api_key=api_key
@@ -30,10 +42,10 @@ def generate_research_report(topic, api_key):
 
     agent = Agent(
         role="AI Research Analyst",
-        goal="Create accurate, clear and well-structured research reports.",
+        goal="Create accurate and structured research reports.",
         backstory=(
-            "You are a research analyst who evaluates online information "
-            "and produces organized reports with source references."
+            "You are a careful research analyst who evaluates "
+            "online information and explains complex topics clearly."
         ),
         llm=llm,
         verbose=True
@@ -41,25 +53,25 @@ def generate_research_report(topic, api_key):
 
     task = Task(
         description=f"""
-        Research the following topic: {topic}
+        Research this topic: {topic}
 
-        Use the following web search results as your research material:
+        Use these web search results:
 
-        {search_web(topic)}
+        {source_text}
 
-        Write a structured report containing:
+        Create a report with:
         1. Introduction
         2. Key findings
         3. Detailed analysis
         4. Conclusion
-        5. Sources with their URLs
+        5. Sources
 
-        Do not invent facts or sources. Clearly identify information
-        that cannot be verified from the supplied results.
+        Use only the supplied search results as evidence.
+        Do not invent facts or references.
         """,
         expected_output=(
-            "A detailed research report with headings, key findings, "
-            "a conclusion and source URLs."
+            "A structured research report with introduction, "
+            "findings, analysis, conclusion and source references."
         ),
         agent=agent
     )
@@ -70,5 +82,10 @@ def generate_research_report(topic, api_key):
         verbose=True
     )
 
-    result = crew.kickoff()
-    return str(result)
+    report = crew.kickoff()
+
+    return {
+        "report": str(report),
+        "sources": sources
+    }
+
