@@ -20,13 +20,6 @@ topic = st.text_input(
 
 if st.button("Generate Research Report"):
     if topic.strip():
-        with st.spinner("Researching your topic. Please wait..."):
-            try:
-              report = generate_research_report(topic, api_key)
-                
-
-if st.button("Generate Research Report"):
-    if topic.strip():
         api_key = st.secrets.get("GEMINI_API_KEY")
 
         if not api_key:
@@ -42,3 +35,6 @@ if st.button("Generate Research Report"):
                     st.error(f"Something went wrong: {e}")
     else:
         st.warning("Please enter a research topic first.")
+
+
+                   
