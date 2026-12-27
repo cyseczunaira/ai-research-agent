@@ -7,32 +7,47 @@ from research_agent import (
     understand_report
 )
 
-# ---------------- PAGE CONFIG ----------------
+# =====================================================
+# PAGE CONFIGURATION
+# =====================================================
 
 st.set_page_config(
-    page_title="Curio — Research Studio",
+    page_title="Curio — Your Research Space",
     page_icon="✳️",
     layout="wide",
     initial_sidebar_state="collapsed"
 )
 
-# ---------------- SESSION STATE ----------------
+# =====================================================
+# SESSION STATE
+# =====================================================
 
 defaults = {
+    "page": "Home",
     "selected_topic": "",
     "research_data": None,
+    "pending_topic": "",
+    "research_error": "",
     "discover_results": [],
-    "understand_answer": "",
-    "discover_query": ""
+    "discover_query": "",
+    "understand_answer": ""
 }
 
 for key, value in defaults.items():
     if key not in st.session_state:
         st.session_state[key] = value
 
-# ---------------- TOPIC CATALOG ----------------
 
-topic_categories = {
+def navigate(page):
+    st.session_state.page = page
+    st.rerun()
+
+
+# =====================================================
+# TOPIC CATALOG
+# =====================================================
+
+categories = {
     "Artificial Intelligence": [
         "Machine Learning", "Deep Learning", "Generative AI",
         "Natural Language Processing", "Computer Vision",
@@ -71,18 +86,16 @@ topic_categories = {
         "Gamification in Education", "Future of Universities"
     ],
     "Health": [
-        "Public Health", "Mental Wellbeing",
-        "Medical Technology", "Telemedicine",
-        "Nutrition Science", "Human Anatomy",
-        "Medical Imaging", "Genomics",
-        "Preventive Healthcare", "Healthcare Innovation"
+        "Public Health", "Medical Technology",
+        "Telemedicine", "Nutrition Science", "Human Anatomy",
+        "Medical Imaging", "Genomics", "Preventive Healthcare",
+        "Healthcare Innovation", "Health Informatics"
     ],
     "Environment": [
         "Climate Change", "Water Conservation",
         "Air Pollution", "Sustainable Cities",
-        "Biodiversity", "Deforestation",
-        "Solar Energy", "Wind Energy",
-        "Waste Management", "Environmental Policy"
+        "Biodiversity", "Deforestation", "Solar Energy",
+        "Wind Energy", "Waste Management", "Environmental Policy"
     ],
     "Psychology": [
         "Human Memory", "Cognitive Psychology",
@@ -92,9 +105,8 @@ topic_categories = {
         "Learning Behaviour", "Psychology of Technology"
     ],
     "Society": [
-        "Digital Society", "Social Media",
-        "Media Literacy", "Globalization",
-        "Cultural Diversity", "Urban Development",
+        "Digital Society", "Social Media", "Media Literacy",
+        "Globalization", "Cultural Diversity", "Urban Development",
         "Digital Inclusion", "Youth Innovation",
         "Future of Work", "Technology and Society"
     ]
@@ -118,33 +130,36 @@ topic_catalog = [
         "category": category,
         "topic": f"{topic}: {angle}"
     }
-    for category, topics in topic_categories.items()
+    for category, topics in categories.items()
     for topic in topics
     for angle in research_angles
 ]
 
-# ---------------- CUSTOM DESIGN ----------------
+# =====================================================
+# DESIGN SYSTEM
+# =====================================================
 
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
 
 :root {
-    --lavender: #DCCBFA;
-    --purple: #8962C9;
-    --deep: #30263D;
+    --bg: #F8F5FD;
+    --lavender: #E9DDFC;
+    --purple: #9670D9;
+    --dark: #30263D;
     --muted: #51495D;
-    --background: #F8F5FD;
-    --border: #E7DDF3;
+    --border: #E8DFF3;
+    --white: #FFFFFF;
 }
 
 html, body, [class*="css"] {
     font-family: 'DM Sans', sans-serif;
-    color: var(--deep) !important;
+    color: var(--dark) !important;
 }
 
 .stApp {
-    background: var(--background);
+    background: var(--bg);
 }
 
 header, footer {
@@ -152,34 +167,47 @@ header, footer {
 }
 
 .block-container {
-    max-width: 1150px;
+    max-width: 1180px;
     padding-top: 1.5rem;
     padding-bottom: 4rem;
 }
 
-/* BRAND */
+h1, h2, h3, h4 {
+    font-family: 'Manrope', sans-serif !important;
+    color: var(--dark) !important;
+}
+
+p, li, label {
+    color: var(--dark);
+}
 
 .brand {
     font-family: 'Manrope', sans-serif;
-    font-size: 27px;
+    font-size: 28px;
     font-weight: 800;
     letter-spacing: -1.5px;
-    color: var(--deep) !important;
+    color: var(--dark);
 }
 
 .brand span {
-    color: var(--purple) !important;
+    color: var(--purple);
 }
 
-/* HERO */
+.nav-caption {
+    color: #7653B5;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin: 22px 0 8px;
+}
 
 .hero {
-    padding: 45px 10px 35px;
     text-align: center;
+    padding: 55px 10px 38px;
 }
 
 .hero-label {
-    color: #7653B5 !important;
+    color: #7653B5;
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 3px;
@@ -187,94 +215,130 @@ header, footer {
 
 .hero h1 {
     font-family: 'Manrope', sans-serif;
-    color: var(--deep) !important;
-    font-size: clamp(38px, 6vw, 62px);
+    color: var(--dark);
+    font-size: clamp(38px, 6vw, 66px);
     font-weight: 800;
     letter-spacing: -3px;
     line-height: 1.12;
-    margin: 16px 0;
+    margin: 17px 0;
 }
 
 .hero h1 span {
-    color: var(--purple) !important;
+    color: var(--purple);
 }
 
 .hero p {
-    color: var(--muted) !important;
+    color: var(--muted);
     font-size: 15px;
     line-height: 1.8;
 }
 
-/* HEADINGS AND TEXT */
-
-.stApp h1, .stApp h2, .stApp h3,
-.stApp h4, .stApp p, .stApp li {
-    color: var(--deep);
-}
-
-.section-heading {
+.section-title {
     font-family: 'Manrope', sans-serif;
+    font-size: 26px;
     font-weight: 800;
-    font-size: 24px;
-    color: var(--deep) !important;
-    margin-bottom: 5px;
+    color: var(--dark);
+    letter-spacing: -1px;
 }
 
-.section-description {
-    color: var(--muted) !important;
+.subtext {
+    color: var(--muted);
     font-size: 13px;
-    margin-bottom: 20px;
+    line-height: 1.7;
 }
-
-/* CARDS */
 
 .info-card {
-    background: #FFFFFF;
+    background: var(--white);
     border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 22px;
-    min-height: 155px;
-    margin-bottom: 12px;
+    border-radius: 21px;
+    padding: 23px;
+    margin-bottom: 13px;
+    min-height: 145px;
     transition: 0.2s ease;
 }
 
 .info-card:hover {
-    border-color: #C7B0ED;
+    border-color: #C6ADEB;
     transform: translateY(-2px);
 }
 
 .info-card h3 {
     font-size: 17px;
-    color: var(--deep) !important;
+    color: var(--dark);
 }
 
 .info-card p {
+    color: var(--muted);
     font-size: 13px;
     line-height: 1.7;
-    color: var(--muted) !important;
 }
 
-/* ALL FORM LABELS */
+.report-cover {
+    background: linear-gradient(135deg, #EEE5FC, #F8F3FF);
+    border: 1px solid #DFD0F4;
+    border-radius: 25px;
+    padding: 32px;
+    margin: 18px 0 25px;
+}
+
+.report-label {
+    color: #7653B5;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.report-cover h1 {
+    font-size: clamp(27px, 4vw, 42px);
+    line-height: 1.2;
+    letter-spacing: -1.5px;
+    margin: 14px 0;
+}
+
+.report-cover p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.report-section {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    margin: 15px 0;
+}
+
+.report-section h3 {
+    font-size: 19px;
+}
+
+.source-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 17px;
+    margin: 10px 0;
+}
+
+.source-card a {
+    color: #7653B5 !important;
+    font-weight: 700;
+    text-decoration: none;
+}
 
 .stApp label,
 .stApp [data-testid="stWidgetLabel"],
-.stApp [data-testid="stWidgetLabel"] p,
-.stApp [data-testid="stWidgetLabel"] label {
+.stApp [data-testid="stWidgetLabel"] p {
     color: #30263D !important;
     font-weight: 700 !important;
     opacity: 1 !important;
 }
 
-/* INPUTS */
-
-.stTextInput input,
-.stTextArea textarea,
-.stApp input,
-.stApp textarea {
-    background: #FFFFFF !important;
+.stApp input, .stApp textarea {
+    background: white !important;
     color: #30263D !important;
-    border-radius: 13px;
     border-color: #DCCFEB !important;
+    border-radius: 14px !important;
     -webkit-text-fill-color: #30263D !important;
 }
 
@@ -285,87 +349,32 @@ header, footer {
     -webkit-text-fill-color: #777080 !important;
 }
 
-.stApp input:focus,
-.stApp textarea:focus {
-    border-color: #9670D9 !important;
-    box-shadow: 0 0 0 2px #E9DDFB !important;
-}
-
-/* DROPDOWNS */
-
 .stApp [data-baseweb="select"] > div {
-    background: #FFFFFF !important;
+    background: white !important;
     border-color: #DCCFEB !important;
 }
 
-.stApp [data-baseweb="select"] *,
-.stApp [data-baseweb="popover"] * {
+.stApp [data-baseweb="select"] * {
     color: #30263D !important;
 }
 
-/* BUTTONS */
-
-.stButton > button {
+.stButton > button,
+.stFormSubmitButton > button {
     background: #CDB6F2 !important;
     color: #30243F !important;
     border: 1px solid #BDA2EA !important;
-    border-radius: 14px;
-    min-height: 43px;
+    border-radius: 15px !important;
+    min-height: 45px;
     font-weight: 700;
     transition: 0.2s ease;
 }
 
-.stButton > button:hover {
+.stButton > button:hover,
+.stFormSubmitButton > button:hover {
     background: #B99AE9 !important;
     color: #241B30 !important;
     border-color: #A989E1 !important;
-    transform: translateY(-1px);
 }
-
-/* TABS */
-
-.stTabs [data-baseweb="tab-list"] {
-    gap: 12px;
-    border-bottom: 1px solid var(--border);
-}
-
-.stTabs [data-baseweb="tab"] {
-    color: #41364F !important;
-    font-weight: 700;
-}
-
-.stTabs [aria-selected="true"] {
-    color: #7653B5 !important;
-}
-
-/* RESULTS */
-
-.result-card {
-    background: white;
-    border: 1px solid var(--border);
-    border-radius: 17px;
-    padding: 19px;
-    margin: 12px 0;
-}
-
-.result-card h4 {
-    color: var(--deep) !important;
-    margin: 0 0 8px;
-}
-
-.result-card p {
-    color: var(--muted) !important;
-    font-size: 13px;
-    line-height: 1.7;
-}
-
-.result-card a {
-    color: #704CB0 !important;
-    font-weight: 700;
-    text-decoration: none;
-}
-
-/* CAPTIONS AND METRICS */
 
 .stApp [data-testid="stCaptionContainer"] {
     color: #51495D !important;
@@ -373,9 +382,9 @@ header, footer {
 
 .stApp [data-testid="stMetric"] {
     background: white;
-    padding: 16px;
     border: 1px solid var(--border);
-    border-radius: 16px;
+    border-radius: 17px;
+    padding: 17px;
 }
 
 .stApp [data-testid="stMetricLabel"],
@@ -383,95 +392,196 @@ header, footer {
     color: #30263D !important;
 }
 
-/* FOOTER */
+hr {
+    border-color: var(--border);
+}
 
 .footer {
+    color: var(--muted);
     text-align: center;
-    color: #51495D !important;
     font-size: 12px;
     padding-top: 45px;
 }
 
-hr {
-    border-color: #E7DDF3;
+@media(max-width: 650px) {
+    .hero { padding: 35px 5px; }
+    .hero h1 { letter-spacing: -2px; }
+    .report-cover { padding: 22px; }
 }
-
 </style>
 """, unsafe_allow_html=True)
 
-# ---------------- BRAND AND HERO ----------------
+# =====================================================
+# HEADER AND NAVIGATION
+# =====================================================
 
-st.markdown("""
-<div class="brand">✳ Curio<span>.</span></div>
+top_left, top_right = st.columns([3, 2])
 
-<div class="hero">
-    <div class="hero-label">YOUR PERSONAL RESEARCH SPACE</div>
-    <h1>Curiosity starts<br>with <span>one question.</span></h1>
-    <p>
-        Explore ideas, discover knowledge, and understand the world
-        with your AI-powered research companion.
-    </p>
-</div>
-""", unsafe_allow_html=True)
-
-# ---------------- NAVIGATION ----------------
-
-explore_tab, discover_tab, research_tab, understand_tab = st.tabs([
-    "✳ Explore",
-    "⌕ Discover",
-    "↗ Research Studio",
-    "✧ Understand"
-])
-
-# ---------------- EXPLORE ----------------
-
-with explore_tab:
+with top_left:
     st.markdown(
-        '<div class="section-heading">Explore something new.</div>',
+        '<div class="brand">✳ Curio<span>.</span></div>',
+        unsafe_allow_html=True
+    )
+
+with top_right:
+    nav1, nav2, nav3 = st.columns(3)
+
+    with nav1:
+        if st.button("Home", use_container_width=True):
+            navigate("Home")
+
+    with nav2:
+        if st.button("Explore", use_container_width=True):
+            navigate("Explore")
+
+    with nav3:
+        if st.button("Discover", use_container_width=True):
+            navigate("Discover")
+
+if st.session_state.page in ["Research Studio", "Understand"]:
+    st.markdown('<div class="nav-caption">YOUR WORKSPACE</div>', unsafe_allow_html=True)
+    c1, c2 = st.columns(2)
+
+    with c1:
+        if st.button("↗ Research Studio", use_container_width=True):
+            navigate("Research Studio")
+
+    with c2:
+        if st.button("✧ Understand", use_container_width=True):
+            navigate("Understand")
+
+st.divider()
+
+# =====================================================
+# HOME PAGE
+# =====================================================
+
+if st.session_state.page == "Home":
+
+    st.markdown("""
+    <div class="hero">
+        <div class="hero-label">YOUR PERSONAL RESEARCH SPACE</div>
+        <h1>Curiosity starts<br>with <span>one question.</span></h1>
+        <p>
+            Explore ideas, discover knowledge, and understand the world
+            with your AI-powered research companion.
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.markdown(
+        '<div class="section-title">What are you curious about?</div>',
         unsafe_allow_html=True
     )
     st.markdown(
-        '<div class="section-description">Find your next research obsession.</div>',
+        '<p class="subtext">Ask anything. Curio will help turn your question into research.</p>',
+        unsafe_allow_html=True
+    )
+
+    with st.form("main_research_form"):
+        question = st.text_area(
+            "Your research question",
+            placeholder="Example: How is artificial intelligence transforming cybersecurity?",
+            height=105,
+            label_visibility="visible"
+        )
+
+        submit = st.form_submit_button(
+            "Generate my research report ✨",
+            use_container_width=True
+        )
+
+    if submit:
+        if not question.strip():
+            st.warning("Please enter a research question.")
+        else:
+            st.session_state.pending_topic = question.strip()
+            st.session_state.selected_topic = question.strip()
+            st.session_state.research_error = ""
+            st.session_state.research_data = None
+            st.session_state.understand_answer = ""
+            navigate("Research Studio")
+
+    st.markdown("---")
+
+    st.markdown(
+        '<div class="section-title">Explore Curio</div>',
+        unsafe_allow_html=True
+    )
+
+    cards = [
+        ("✳ Explore", "Browse over 1,000 research topic ideas."),
+        ("⌕ Discover", "Find online resources and useful sources."),
+        ("↗ Research Studio", "Generate detailed research reports."),
+        ("✧ Understand", "Learn difficult concepts in simple words.")
+    ]
+
+    columns = st.columns(2)
+
+    destinations = ["Explore", "Discover", "Research Studio", "Understand"]
+
+    for i, (icon, description) in enumerate(cards):
+        with columns[i % 2]:
+            st.markdown(
+                f"""
+                <div class="info-card">
+                    <h3>{escape(icon)}</h3>
+                    <p>{escape(description)}</p>
+                </div>
+                """,
+                unsafe_allow_html=True
+            )
+
+            if st.button(
+                f"Open {destinations[i]} ↗",
+                key=f"home_{i}",
+                use_container_width=True
+            ):
+                navigate(destinations[i])
+
+# =====================================================
+# EXPLORE PAGE
+# =====================================================
+
+elif st.session_state.page == "Explore":
+
+    st.markdown('<div class="section-title">Explore something new.</div>', unsafe_allow_html=True)
+    st.markdown(
+        '<p class="subtext">Find your next research obsession.</p>',
         unsafe_allow_html=True
     )
 
     st.metric("Research topic ideas", f"{len(topic_catalog):,}")
 
-    search_topic = st.text_input(
+    search = st.text_input(
         "Search topics",
-        placeholder="Try artificial intelligence, robotics, cybersecurity..."
+        placeholder="Try AI, cybersecurity, science..."
     )
 
-    selected_category = st.selectbox(
+    category = st.selectbox(
         "Choose a category",
-        ["All categories"] + list(topic_categories.keys())
+        ["All categories"] + list(categories.keys())
     )
 
-    filtered_topics = topic_catalog
+    filtered = topic_catalog
 
-    if selected_category != "All categories":
-        filtered_topics = [
-            item for item in filtered_topics
-            if item["category"] == selected_category
+    if category != "All categories":
+        filtered = [x for x in filtered if x["category"] == category]
+
+    if search:
+        filtered = [
+            x for x in filtered
+            if search.lower() in x["topic"].lower()
+            or search.lower() in x["category"].lower()
         ]
 
-    if search_topic:
-        filtered_topics = [
-            item for item in filtered_topics
-            if search_topic.lower() in item["topic"].lower()
-            or search_topic.lower() in item["category"].lower()
-        ]
+    st.caption(f"{len(filtered):,} matching topic ideas")
 
-    st.caption(f"{len(filtered_topics):,} matching topic ideas")
-
-    if filtered_topics:
-        for index in range(0, min(len(filtered_topics), 20), 2):
+    if filtered:
+        for i in range(0, min(len(filtered), 30), 2):
             columns = st.columns(2)
 
-            for column, item in zip(
-                columns,
-                filtered_topics[index:index + 2]
-            ):
+            for column, item in zip(columns, filtered[i:i+2]):
                 with column:
                     st.markdown(
                         f"""
@@ -485,227 +595,282 @@ with explore_tab:
 
                     if st.button(
                         "Research this topic ↗",
-                        key=f"topic_{index}_{item['topic']}"
+                        key=f"explore_{i}_{escape(item['topic'])}",
+                        use_container_width=True
                     ):
+                        st.session_state.pending_topic = item["topic"]
                         st.session_state.selected_topic = item["topic"]
-                        st.success("Topic selected! Open Research Studio.")
-
+                        st.session_state.research_data = None
+                        navigate("Research Studio")
     else:
-        st.info("No matching topics. Try another search.")
+        st.info("No matching topics found.")
 
-    custom_topic = st.text_input(
-        "Have your own idea?",
-        placeholder="Enter any topic you want to research..."
+    custom = st.text_input(
+        "Your own research idea",
+        placeholder="Enter any topic..."
     )
 
-    if st.button("Use my own topic"):
-        if custom_topic.strip():
-            st.session_state.selected_topic = custom_topic.strip()
-            st.success("Your topic is ready in Research Studio.")
+    if st.button("Research my idea"):
+        if custom.strip():
+            st.session_state.pending_topic = custom.strip()
+            st.session_state.selected_topic = custom.strip()
+            st.session_state.research_data = None
+            navigate("Research Studio")
         else:
-            st.warning("Please enter a topic first.")
+            st.warning("Enter a topic first.")
 
-# ---------------- DISCOVER ----------------
+# =====================================================
+# DISCOVER PAGE
+# =====================================================
 
-with discover_tab:
+elif st.session_state.page == "Discover":
+
+    st.markdown('<div class="section-title">Discover knowledge.</div>', unsafe_allow_html=True)
     st.markdown(
-        '<div class="section-heading">Discover knowledge.</div>',
+        '<p class="subtext">Search the web for useful information and resources.</p>',
         unsafe_allow_html=True
     )
-    st.markdown(
-        '<div class="section-description">Find real online resources related to your interests.</div>',
-        unsafe_allow_html=True
-    )
 
-    discover_query = st.text_input(
-        "What do you want to discover?",
-        value=st.session_state.discover_query,
-        placeholder="Search for research papers, technologies, ideas..."
-    )
+    with st.form("discover_form"):
+        query = st.text_input(
+            "What do you want to discover?",
+            value=st.session_state.discover_query,
+            placeholder="Search research papers, technologies, ideas..."
+        )
 
-    if st.button("Search the web ↗", key="discover_button"):
-        if discover_query.strip():
+        search_button = st.form_submit_button(
+            "Search the web ↗",
+            use_container_width=True
+        )
+
+    if search_button:
+        if query.strip():
             try:
-                with st.spinner("Searching the web..."):
+                with st.spinner("Finding useful resources..."):
                     st.session_state.discover_results = search_web(
-                        discover_query.strip(),
+                        query.strip(),
                         max_results=10
                     )
-                    st.session_state.discover_query = discover_query.strip()
-
+                    st.session_state.discover_query = query.strip()
             except Exception as error:
                 st.error(f"Search failed: {error}")
-
         else:
-            st.warning("Please enter something to search.")
+            st.warning("Enter a search query.")
 
-    if st.session_state.discover_results:
-        st.markdown("### Search results")
+    for source in st.session_state.discover_results:
+        title = escape(str(source.get("title", "Untitled")))
+        description = escape(str(source.get("information", "")))
+        url = str(source.get("url", ""))
 
-        for result in st.session_state.discover_results:
-            title = escape(str(result.get("title", "Untitled")))
-            url = str(result.get("url", ""))
-            description = escape(
-                str(result.get("information", ""))
-            )
+        st.markdown(
+            f"""
+            <div class="source-card">
+                <h4>{title}</h4>
+                <p>{description}</p>
+                <a href="{escape(url, quote=True)}" target="_blank"
+                   rel="noopener noreferrer">Open source ↗</a>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
 
-            st.markdown(
-                f"""
-                <div class="result-card">
-                    <h4>{title}</h4>
-                    <p>{description}</p>
-                    <a href="{escape(url, quote=True)}"
-                       target="_blank"
-                       rel="noopener noreferrer">
-                       Open source ↗
-                    </a>
-                </div>
-                """,
-                unsafe_allow_html=True
-            )
+# =====================================================
+# RESEARCH STUDIO
+# =====================================================
 
-# ---------------- RESEARCH STUDIO ----------------
+elif st.session_state.page == "Research Studio":
 
-with research_tab:
+    st.markdown('<div class="section-title">Your research studio.</div>', unsafe_allow_html=True)
     st.markdown(
-        '<div class="section-heading">Your research studio.</div>',
-        unsafe_allow_html=True
-    )
-    st.markdown(
-        '<div class="section-description">Turn a question into a structured research report.</div>',
+        '<p class="subtext">A dedicated space for your research and findings.</p>',
         unsafe_allow_html=True
     )
 
     api_key = st.secrets.get("GEMINI_API_KEY", "")
 
     if not api_key:
-        st.warning(
-            "Gemini API key not found. Add GEMINI_API_KEY to "
-            "your Streamlit Community Cloud Secrets."
-        )
+        st.error("GEMINI_API_KEY is missing from Streamlit Cloud Secrets.")
 
-    topic = st.text_input(
-        "Research topic",
-        value=st.session_state.selected_topic,
-        placeholder="Example: How artificial intelligence is changing cybersecurity"
-    )
+    if st.session_state.pending_topic and not st.session_state.research_data:
 
-    research_depth = st.selectbox(
-        "Research focus",
-        [
-            "General overview",
-            "Academic and detailed",
-            "Beginner-friendly explanation",
-            "Technology and real-world applications"
-        ]
-    )
+        topic_to_research = st.session_state.pending_topic
 
-    if st.button("Generate my research report ✨", key="generate_report"):
-        if not topic.strip():
-            st.warning("Please enter a research topic.")
-
-        elif not api_key:
-            st.error("Please configure your Gemini API key in Streamlit Secrets.")
-
-        else:
+        if api_key:
             try:
-                with st.spinner("Curio is researching your topic..."):
-                    research_prompt = (
-                        f"{topic.strip()}. Research focus: {research_depth}."
-                    )
-
+                with st.spinner("✳ Curio is researching your question. This may take a little while..."):
                     st.session_state.research_data = generate_research_report(
-                        research_prompt,
+                        topic_to_research,
                         api_key
                     )
-                    st.session_state.understand_answer = ""
-
+                    st.session_state.pending_topic = ""
+                    st.session_state.research_error = ""
             except Exception as error:
-                st.error(f"Research could not be completed: {error}")
+                st.session_state.research_error = str(error)
+                st.session_state.pending_topic = ""
+
+    if st.session_state.research_error:
+        st.error(
+            "Curio couldn't complete this research request: "
+            + st.session_state.research_error
+        )
+
+        if st.button("Try another research question"):
+            st.session_state.research_error = ""
+            navigate("Home")
 
     if st.session_state.research_data:
+
         data = st.session_state.research_data
 
+        st.markdown(
+            f"""
+            <div class="report-cover">
+                <div class="report-label">CURIO RESEARCH REPORT</div>
+                <h1>{escape(str(data['topic']))}</h1>
+                <p>Prepared by Curio · AI-powered research and analysis</p>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
+
+        st.markdown("### Contents")
+
+        contents = [
+            "Introduction",
+            "Background",
+            "Key findings",
+            "Detailed analysis",
+            "Real-world applications",
+            "Challenges and limitations",
+            "Conclusion"
+        ]
+
+        for item in contents:
+            st.markdown(f"- {item}")
+
         st.markdown("---")
-        st.markdown("### Your research report")
-        st.markdown(f"**Topic:** {data['topic']}")
+
+        st.markdown("### Your research")
+
         st.markdown(data["report"])
 
         st.markdown("---")
-        st.markdown("### Sources")
 
-        for source in data.get("sources", []):
-            title = escape(str(source.get("title", "Source")))
-            url = escape(str(source.get("url", "")), quote=True)
+        st.markdown("### References and sources")
 
-            st.markdown(f"- [{title}]({url})")
+        sources = data.get("sources", [])
 
-# ---------------- UNDERSTAND ----------------
+        if sources:
+            for i, source in enumerate(sources, 1):
+                title = escape(str(source.get("title", "Source")))
+                url = str(source.get("url", ""))
+                description = escape(
+                    str(source.get("information", ""))
+                )
 
-with understand_tab:
+                st.markdown(
+                    f"""
+                    <div class="source-card">
+                        <h4>Source {i}: {title}</h4>
+                        <p>{description}</p>
+                        <a href="{escape(url, quote=True)}"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                           Visit original source ↗
+                        </a>
+                    </div>
+                    """,
+                    unsafe_allow_html=True
+                )
+        else:
+            st.info("No web sources were returned for this report.")
+
+        st.markdown("---")
+
+        if st.button("Understand this report ✧", use_container_width=True):
+            navigate("Understand")
+
+        if st.button("Start new research", use_container_width=True):
+            st.session_state.research_data = None
+            st.session_state.pending_topic = ""
+            st.session_state.understand_answer = ""
+            navigate("Home")
+
+    elif not st.session_state.pending_topic and not st.session_state.research_error:
+        st.info("No research report yet. Start with a question on the Home page.")
+
+# =====================================================
+# UNDERSTAND PAGE
+# =====================================================
+
+elif st.session_state.page == "Understand":
+
+    st.markdown('<div class="section-title">Make knowledge click.</div>', unsafe_allow_html=True)
     st.markdown(
-        '<div class="section-heading">Make knowledge click.</div>',
-        unsafe_allow_html=True
-    )
-    st.markdown(
-        '<div class="section-description">Understand difficult ideas without the complicated language.</div>',
+        '<p class="subtext">Ask Curio to simplify, explain, and teach you.</p>',
         unsafe_allow_html=True
     )
 
     if not st.session_state.research_data:
-        st.info(
-            "Generate a research report first in Research Studio. "
-            "It will appear here."
-        )
-
+        st.info("Generate a research report first.")
     else:
+        data = st.session_state.research_data
+
         st.markdown(
-            f"**Current topic:** "
-            f"{escape(st.session_state.research_data['topic'])}"
+            f"**Your topic:** {escape(str(data['topic']))}"
         )
 
-        question = st.text_area(
-            "What would you like Curio to explain?",
-            placeholder=(
-                "Explain this report in simple words, summarize the key "
-                "findings, or give me examples..."
-            ),
-            height=120
-        )
+        with st.form("understand_form"):
+            question = st.text_area(
+                "What would you like to understand?",
+                placeholder=(
+                    "Explain this report in simple language, "
+                    "summarize it, or give me examples..."
+                ),
+                height=120
+            )
 
-        if st.button("Help me understand ✨", key="understand_button"):
+            ask = st.form_submit_button(
+                "Explain it to me ✨",
+                use_container_width=True
+            )
+
+        if ask:
             if not question.strip():
-                st.warning("Please enter a question or request.")
-
+                st.warning("Please enter a question.")
             else:
                 api_key = st.secrets.get("GEMINI_API_KEY", "")
 
-                if not api_key:
-                    st.error("Gemini API key is missing from Streamlit Secrets.")
-
-                else:
-                    try:
-                        with st.spinner("Curio is preparing your explanation..."):
-                            st.session_state.understand_answer = understand_report(
-                                st.session_state.research_data["report"],
-                                question,
-                                api_key
-                            )
-
-                    except Exception as error:
-                        st.error(f"Could not generate an explanation: {error}")
+                try:
+                    with st.spinner("Curio is preparing your explanation..."):
+                        st.session_state.understand_answer = understand_report(
+                            data["report"],
+                            question,
+                            api_key
+                        )
+                except Exception as error:
+                    st.error(f"Explanation failed: {error}")
 
         if st.session_state.understand_answer:
             st.markdown("---")
             st.markdown("### Your explanation")
             st.markdown(st.session_state.understand_answer)
 
-# ---------------- FOOTER ----------------
+# =====================================================
+# FOOTER
+# =====================================================
 
-st.markdown("""
-<div class="footer">
-    ✳ Curio — Stay curious. Keep discovering.
-</div>
-""", unsafe_allow_html=True)
+st.markdown("---")
+
+st.markdown(
+    """
+    <div class="footer">
+        ✳ Curio — Stay curious. Keep discovering.
+    </div>
+    """,
+    unsafe_allow_html=True
+)
+
+
 
 
