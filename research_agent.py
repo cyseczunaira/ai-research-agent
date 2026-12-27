@@ -27,7 +27,7 @@ def create_agent(api_key):
         raise ValueError("Gemini API key is missing.")
 
     llm = LLM(
-        model="gemini/gemini-2.5-flash",
+        model="gemini/gemini-3.5-flash-lite",
         api_key=api_key
     )
 
