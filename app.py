@@ -1,5 +1,6 @@
 
 import streamlit as st
+from html import escape
 from research_agent import (
     search_web,
     generate_research_report,
@@ -22,8 +23,7 @@ defaults = {
     "research_data": None,
     "discover_results": [],
     "understand_answer": "",
-    "discover_query": "",
-    "research_error": ""
+    "discover_query": ""
 }
 
 for key, value in defaults.items():
@@ -113,17 +113,17 @@ research_angles = [
     "Comparison of approaches"
 ]
 
-topic_catalog = []
+topic_catalog = [
+    {
+        "category": category,
+        "topic": f"{topic}: {angle}"
+    }
+    for category, topics in topic_categories.items()
+    for topic in topics
+    for angle in research_angles
+]
 
-for category, topics in topic_categories.items():
-    for topic in topics:
-        for angle in research_angles:
-            topic_catalog.append({
-                "category": category,
-                "topic": f"{topic}: {angle}"
-            })
-
-# ---------------- CUSTOM STYLING ----------------
+# ---------------- CUSTOM DESIGN ----------------
 
 st.markdown("""
 <style>
@@ -131,16 +131,16 @@ st.markdown("""
 
 :root {
     --lavender: #DCCBFA;
-    --purple: #9670D9;
-    --deep: #342B43;
+    --purple: #8962C9;
+    --deep: #30263D;
     --muted: #51495D;
     --background: #F8F5FD;
-    --border: #E9DFF5;
+    --border: #E7DDF3;
 }
 
 html, body, [class*="css"] {
     font-family: 'DM Sans', sans-serif;
-    color: var(--deep);
+    color: var(--deep) !important;
 }
 
 .stApp {
@@ -157,17 +157,21 @@ header, footer {
     padding-bottom: 4rem;
 }
 
+/* BRAND */
+
 .brand {
     font-family: 'Manrope', sans-serif;
     font-size: 27px;
     font-weight: 800;
     letter-spacing: -1.5px;
-    color: var(--deep);
+    color: var(--deep) !important;
 }
 
 .brand span {
-    color: var(--purple);
+    color: var(--purple) !important;
 }
+
+/* HERO */
 
 .hero {
     padding: 45px 10px 35px;
@@ -175,7 +179,7 @@ header, footer {
 }
 
 .hero-label {
-    color: #7653B5;
+    color: #7653B5 !important;
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 3px;
@@ -183,7 +187,7 @@ header, footer {
 
 .hero h1 {
     font-family: 'Manrope', sans-serif;
-    color: var(--deep);
+    color: var(--deep) !important;
     font-size: clamp(38px, 6vw, 62px);
     font-weight: 800;
     letter-spacing: -3px;
@@ -192,28 +196,37 @@ header, footer {
 }
 
 .hero h1 span {
-    color: var(--purple);
+    color: var(--purple) !important;
 }
 
 .hero p {
-    color: var(--muted);
+    color: var(--muted) !important;
     font-size: 15px;
     line-height: 1.8;
+}
+
+/* HEADINGS AND TEXT */
+
+.stApp h1, .stApp h2, .stApp h3,
+.stApp h4, .stApp p, .stApp li {
+    color: var(--deep);
 }
 
 .section-heading {
     font-family: 'Manrope', sans-serif;
     font-weight: 800;
     font-size: 24px;
-    color: var(--deep);
+    color: var(--deep) !important;
     margin-bottom: 5px;
 }
 
 .section-description {
-    color: var(--muted);
+    color: var(--muted) !important;
     font-size: 13px;
     margin-bottom: 20px;
 }
+
+/* CARDS */
 
 .info-card {
     background: #FFFFFF;
@@ -232,27 +245,70 @@ header, footer {
 
 .info-card h3 {
     font-size: 17px;
-    color: var(--deep);
+    color: var(--deep) !important;
 }
 
 .info-card p {
     font-size: 13px;
     line-height: 1.7;
-    color: var(--muted);
+    color: var(--muted) !important;
 }
+
+/* ALL FORM LABELS */
+
+.stApp label,
+.stApp [data-testid="stWidgetLabel"],
+.stApp [data-testid="stWidgetLabel"] p,
+.stApp [data-testid="stWidgetLabel"] label {
+    color: #30263D !important;
+    font-weight: 700 !important;
+    opacity: 1 !important;
+}
+
+/* INPUTS */
 
 .stTextInput input,
 .stTextArea textarea,
-.stSelectbox div[data-baseweb="select"] {
-    background: #FFFFFF;
-    color: var(--deep);
+.stApp input,
+.stApp textarea {
+    background: #FFFFFF !important;
+    color: #30263D !important;
     border-radius: 13px;
+    border-color: #DCCFEB !important;
+    -webkit-text-fill-color: #30263D !important;
 }
 
+.stApp input::placeholder,
+.stApp textarea::placeholder {
+    color: #777080 !important;
+    opacity: 1 !important;
+    -webkit-text-fill-color: #777080 !important;
+}
+
+.stApp input:focus,
+.stApp textarea:focus {
+    border-color: #9670D9 !important;
+    box-shadow: 0 0 0 2px #E9DDFB !important;
+}
+
+/* DROPDOWNS */
+
+.stApp [data-baseweb="select"] > div {
+    background: #FFFFFF !important;
+    border-color: #DCCFEB !important;
+}
+
+.stApp [data-baseweb="select"] *,
+.stApp [data-baseweb="popover"] * {
+    color: #30263D !important;
+}
+
+/* BUTTONS */
+
 .stButton > button {
-    background: #CDB6F2;
-    color: #30243F;
-    border: 1px solid #BDA2EA;
+    background: #CDB6F2 !important;
+    color: #30243F !important;
+    border: 1px solid #BDA2EA !important;
     border-radius: 14px;
     min-height: 43px;
     font-weight: 700;
@@ -260,11 +316,13 @@ header, footer {
 }
 
 .stButton > button:hover {
-    background: #B99AE9;
-    color: #241B30;
-    border-color: #A989E1;
+    background: #B99AE9 !important;
+    color: #241B30 !important;
+    border-color: #A989E1 !important;
     transform: translateY(-1px);
 }
+
+/* TABS */
 
 .stTabs [data-baseweb="tab-list"] {
     gap: 12px;
@@ -272,13 +330,15 @@ header, footer {
 }
 
 .stTabs [data-baseweb="tab"] {
-    color: #41364F;
+    color: #41364F !important;
     font-weight: 700;
 }
 
 .stTabs [aria-selected="true"] {
-    color: #7653B5;
+    color: #7653B5 !important;
 }
+
+/* RESULTS */
 
 .result-card {
     background: white;
@@ -289,34 +349,51 @@ header, footer {
 }
 
 .result-card h4 {
-    color: var(--deep);
+    color: var(--deep) !important;
     margin: 0 0 8px;
 }
 
 .result-card p {
-    color: var(--muted);
+    color: var(--muted) !important;
     font-size: 13px;
     line-height: 1.7;
 }
 
 .result-card a {
-    color: #704CB0;
+    color: #704CB0 !important;
     font-weight: 700;
     text-decoration: none;
 }
 
-.footer {
-    text-align: center;
-    color: #51495D;
-    font-size: 12px;
-    padding-top: 45px;
+/* CAPTIONS AND METRICS */
+
+.stApp [data-testid="stCaptionContainer"] {
+    color: #51495D !important;
 }
 
-div[data-testid="stMetric"] {
+.stApp [data-testid="stMetric"] {
     background: white;
     padding: 16px;
     border: 1px solid var(--border);
     border-radius: 16px;
+}
+
+.stApp [data-testid="stMetricLabel"],
+.stApp [data-testid="stMetricValue"] {
+    color: #30263D !important;
+}
+
+/* FOOTER */
+
+.footer {
+    text-align: center;
+    color: #51495D !important;
+    font-size: 12px;
+    padding-top: 45px;
+}
+
+hr {
+    border-color: #E7DDF3;
 }
 
 </style>
@@ -349,7 +426,10 @@ explore_tab, discover_tab, research_tab, understand_tab = st.tabs([
 # ---------------- EXPLORE ----------------
 
 with explore_tab:
-    st.markdown('<div class="section-heading">Explore something new.</div>', unsafe_allow_html=True)
+    st.markdown(
+        '<div class="section-heading">Explore something new.</div>',
+        unsafe_allow_html=True
+    )
     st.markdown(
         '<div class="section-description">Find your next research obsession.</div>',
         unsafe_allow_html=True
@@ -396,8 +476,8 @@ with explore_tab:
                     st.markdown(
                         f"""
                         <div class="info-card">
-                            <h3>{item['topic']}</h3>
-                            <p>{item['category']}</p>
+                            <h3>{escape(item['topic'])}</h3>
+                            <p>{escape(item['category'])}</p>
                         </div>
                         """,
                         unsafe_allow_html=True
@@ -409,6 +489,7 @@ with explore_tab:
                     ):
                         st.session_state.selected_topic = item["topic"]
                         st.success("Topic selected! Open Research Studio.")
+
     else:
         st.info("No matching topics. Try another search.")
 
@@ -427,7 +508,10 @@ with explore_tab:
 # ---------------- DISCOVER ----------------
 
 with discover_tab:
-    st.markdown('<div class="section-heading">Discover knowledge.</div>', unsafe_allow_html=True)
+    st.markdown(
+        '<div class="section-heading">Discover knowledge.</div>',
+        unsafe_allow_html=True
+    )
     st.markdown(
         '<div class="section-description">Find real online resources related to your interests.</div>',
         unsafe_allow_html=True
@@ -452,39 +536,41 @@ with discover_tab:
             except Exception as error:
                 st.error(f"Search failed: {error}")
 
+        else:
+            st.warning("Please enter something to search.")
+
     if st.session_state.discover_results:
         st.markdown("### Search results")
 
         for result in st.session_state.discover_results:
-            title = result.get("title", "Untitled")
-            url = result.get("url", "")
-            description = result.get("information", "")
-
-            safe_title = title.replace("<", "&lt;").replace(">", "&gt;")
-            safe_description = (
-                description.replace("<", "&lt;").replace(">", "&gt;")
+            title = escape(str(result.get("title", "Untitled")))
+            url = str(result.get("url", ""))
+            description = escape(
+                str(result.get("information", ""))
             )
 
             st.markdown(
                 f"""
                 <div class="result-card">
-                    <h4>{safe_title}</h4>
-                    <p>{safe_description}</p>
-                    <a href="{url}" target="_blank" rel="noopener noreferrer">
-                        Open source ↗
+                    <h4>{title}</h4>
+                    <p>{description}</p>
+                    <a href="{escape(url, quote=True)}"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                       Open source ↗
                     </a>
                 </div>
                 """,
                 unsafe_allow_html=True
             )
 
-    elif st.session_state.discover_query:
-        st.info("No results yet. Try searching for a topic.")
-
 # ---------------- RESEARCH STUDIO ----------------
 
 with research_tab:
-    st.markdown('<div class="section-heading">Your research studio.</div>', unsafe_allow_html=True)
+    st.markdown(
+        '<div class="section-heading">Your research studio.</div>',
+        unsafe_allow_html=True
+    )
     st.markdown(
         '<div class="section-description">Turn a question into a structured research report.</div>',
         unsafe_allow_html=True
@@ -517,8 +603,10 @@ with research_tab:
     if st.button("Generate my research report ✨", key="generate_report"):
         if not topic.strip():
             st.warning("Please enter a research topic.")
+
         elif not api_key:
             st.error("Please configure your Gemini API key in Streamlit Secrets.")
+
         else:
             try:
                 with st.spinner("Curio is researching your topic..."):
@@ -547,32 +635,40 @@ with research_tab:
         st.markdown("### Sources")
 
         for source in data.get("sources", []):
-            st.markdown(
-                f"- [{source.get('title', 'Source')}]"
-                f"({source.get('url', '')})"
-            )
+            title = escape(str(source.get("title", "Source")))
+            url = escape(str(source.get("url", "")), quote=True)
+
+            st.markdown(f"- [{title}]({url})")
 
 # ---------------- UNDERSTAND ----------------
 
 with understand_tab:
-    st.markdown('<div class="section-heading">Make knowledge click.</div>', unsafe_allow_html=True)
+    st.markdown(
+        '<div class="section-heading">Make knowledge click.</div>',
+        unsafe_allow_html=True
+    )
     st.markdown(
         '<div class="section-description">Understand difficult ideas without the complicated language.</div>',
         unsafe_allow_html=True
     )
 
     if not st.session_state.research_data:
-        st.info("Generate a research report first in Research Studio. It will appear here.")
+        st.info(
+            "Generate a research report first in Research Studio. "
+            "It will appear here."
+        )
+
     else:
         st.markdown(
-            f"**Current topic:** {st.session_state.research_data['topic']}"
+            f"**Current topic:** "
+            f"{escape(st.session_state.research_data['topic'])}"
         )
 
         question = st.text_area(
             "What would you like Curio to explain?",
             placeholder=(
-                "Explain this report in simple words, "
-                "summarize the key findings, or give me examples..."
+                "Explain this report in simple words, summarize the key "
+                "findings, or give me examples..."
             ),
             height=120
         )
@@ -580,11 +676,13 @@ with understand_tab:
         if st.button("Help me understand ✨", key="understand_button"):
             if not question.strip():
                 st.warning("Please enter a question or request.")
+
             else:
                 api_key = st.secrets.get("GEMINI_API_KEY", "")
 
                 if not api_key:
                     st.error("Gemini API key is missing from Streamlit Secrets.")
+
                 else:
                     try:
                         with st.spinner("Curio is preparing your explanation..."):
@@ -593,6 +691,7 @@ with understand_tab:
                                 question,
                                 api_key
                             )
+
                     except Exception as error:
                         st.error(f"Could not generate an explanation: {error}")
 
