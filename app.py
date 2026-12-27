@@ -9,17 +9,20 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
+if "research_data" not in st.session_state:
+    st.session_state.research_data = None
+
+if "active_feature" not in st.session_state:
+    st.session_state.active_feature = None
+
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
 
 :root {
-    --lavender: #DCCBFA;
     --purple: #9470D9;
     --dark: #342B43;
     --muted: #8C8498;
-    --surface: #FFFFFF;
-    --background: #F8F5FC;
 }
 
 html, body, [class*="css"] {
@@ -27,7 +30,7 @@ html, body, [class*="css"] {
 }
 
 .stApp {
-    background: var(--background);
+    background: #F8F5FC;
 }
 
 header, footer {
@@ -45,24 +48,23 @@ header, footer {
     font-size: 25px;
     font-weight: 800;
     color: var(--dark);
-    letter-spacing: -1.5px;
 }
 
-.brand span {
+.brand span, .hero span {
     color: var(--purple);
-}
-
-.top-label {
-    color: var(--purple);
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 3px;
-    text-transform: uppercase;
 }
 
 .hero {
-    padding: 65px 20px 35px 20px;
+    padding: 55px 10px 35px;
     text-align: center;
+}
+
+.top-label, .section-label {
+    color: var(--purple);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
 }
 
 .hero h1 {
@@ -72,16 +74,10 @@ header, footer {
     line-height: 1.12;
     letter-spacing: -3px;
     font-weight: 800;
-    margin: 15px 0;
-}
-
-.hero h1 span {
-    color: var(--purple);
 }
 
 .hero p {
     color: var(--muted);
-    font-size: 16px;
     line-height: 1.8;
 }
 
@@ -90,13 +86,6 @@ header, footer {
     border: 1px solid #E8DFF4;
     border-radius: 18px;
     padding: 18px;
-    color: var(--dark);
-    font-size: 15px;
-}
-
-.stTextInput > div > div > input:focus {
-    border-color: var(--purple);
-    box-shadow: 0 0 0 2px #E9DDFB;
 }
 
 .stButton > button {
@@ -104,90 +93,62 @@ header, footer {
     color: white;
     border: none;
     border-radius: 18px;
-    min-height: 52px;
-    font-family: 'DM Sans', sans-serif;
+    min-height: 48px;
     font-weight: 700;
-    font-size: 15px;
-    transition: all 0.2s ease;
-    box-shadow: 0 8px 22px #B9A1E655;
+    transition: 0.2s;
 }
 
 .stButton > button:hover {
     transform: translateY(-2px);
-    box-shadow: 0 12px 25px #B9A1E677;
     color: white;
     border: none;
 }
 
-.section-label {
-    font-size: 11px;
-    letter-spacing: 2px;
-    font-weight: 800;
-    color: var(--purple);
-    text-transform: uppercase;
-    margin-bottom: 10px;
-}
-
-.info-card {
+.feature-card {
     background: white;
     border: 1px solid #EEE7F6;
     border-radius: 22px;
-    padding: 22px;
-    height: 100%;
+    padding: 20px;
+    min-height: 125px;
 }
 
-.info-card h3 {
+.feature-card h3 {
     color: var(--dark);
     font-size: 17px;
-    font-weight: 700;
 }
 
-.info-card p {
+.feature-card p {
     color: var(--muted);
     font-size: 13px;
-    line-height: 1.7;
+    line-height: 1.6;
 }
 
-.stMarkdown h1, .stMarkdown h2, .stMarkdown h3 {
-    color: var(--dark);
-    font-family: 'Manrope', sans-serif;
-}
-
-.stAlert {
-    border-radius: 16px;
+.panel {
+    background: white;
+    border: 1px solid #EEE7F6;
+    border-radius: 20px;
+    padding: 24px;
 }
 
 hr {
     border-color: #EAE2F2;
-    margin: 35px 0;
+    margin: 30px 0;
 }
 
 .footer {
     text-align: center;
     color: #A69CAF;
     font-size: 12px;
-    padding-top: 50px;
-}
-
-@media (max-width: 600px) {
-    .hero {
-        padding: 40px 5px 25px;
-    }
-    .hero h1 {
-        letter-spacing: -2px;
-    }
+    padding-top: 40px;
 }
 </style>
 """, unsafe_allow_html=True)
 
-# Navigation
-st.markdown("""
-<div class="brand">curio<span>✳</span></div>
-""", unsafe_allow_html=True)
+st.markdown('<div class="brand">curio<span>✳</span></div>',
+            unsafe_allow_html=True)
 
 st.divider()
 
-# Hero section
 st.markdown("""
 <div class="hero">
     <div class="top-label">YOUR PERSONAL RESEARCH STUDIO</div>
@@ -197,9 +158,10 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-# Research input
-st.markdown('<div class="section-label">01 — YOUR NEXT DEEP DIVE</div>',
-            unsafe_allow_html=True)
+st.markdown(
+    '<div class="section-label">01 — YOUR NEXT DEEP DIVE</div>',
+    unsafe_allow_html=True
+)
 
 topic = st.text_input(
     "Research topic",
@@ -207,14 +169,7 @@ topic = st.text_input(
     label_visibility="collapsed"
 )
 
-st.markdown("<br>", unsafe_allow_html=True)
-
-generate = st.button(
-    "✳  Generate my research report",
-    use_container_width=True
-)
-
-if generate:
+if st.button("✳ Generate my research report", use_container_width=True):
     if not topic.strip():
         st.warning("Add a research topic first!")
     else:
@@ -225,31 +180,13 @@ if generate:
         else:
             with st.spinner("Exploring sources and connecting the dots..."):
                 try:
-                    report = generate_research_report(topic, api_key)
-
+                    data = generate_research_report(topic, api_key)
+                    st.session_state.research_data = data
+                    st.session_state.active_feature = "understand"
                     st.success("Your research report is ready!")
-
-                    st.divider()
-
-                    st.markdown(
-                        '<div class="section-label">02 — YOUR RESEARCH REPORT</div>',
-                        unsafe_allow_html=True
-                    )
-
-                    st.markdown(report)
-
-                    st.download_button(
-                        label="↓ Download your report",
-                        data=report,
-                        file_name="curio_research_report.md",
-                        mime="text/markdown",
-                        use_container_width=True
-                    )
-
                 except Exception as e:
                     st.error(f"Something went wrong: {e}")
 
-# Feature cards
 st.divider()
 
 st.markdown(
@@ -261,33 +198,112 @@ col1, col2, col3 = st.columns(3)
 
 with col1:
     st.markdown("""
-    <div class="info-card">
+    <div class="feature-card">
         <h3>✳ Explore</h3>
-        <p>Turn your random questions into meaningful research journeys.</p>
+        <p>Find inspiration for your next research question.</p>
     </div>
     """, unsafe_allow_html=True)
+
+    if st.button("Explore topics ↗", key="explore_btn",
+                 use_container_width=True):
+        st.session_state.active_feature = "explore"
 
 with col2:
     st.markdown("""
-    <div class="info-card">
+    <div class="feature-card">
         <h3>⌕ Discover</h3>
-        <p>Gather useful information from online search results.</p>
+        <p>Explore the actual web sources behind your research.</p>
     </div>
     """, unsafe_allow_html=True)
 
+    if st.button("View sources ↗", key="discover_btn",
+                 use_container_width=True):
+        st.session_state.active_feature = "discover"
+
 with col3:
     st.markdown("""
-    <div class="info-card">
+    <div class="feature-card">
         <h3>↗ Understand</h3>
-        <p>Get organized findings, analysis and references in one place.</p>
+        <p>Read and download your organized research report.</p>
     </div>
     """, unsafe_allow_html=True)
+
+    if st.button("Read report ↗", key="understand_btn",
+                 use_container_width=True):
+        st.session_state.active_feature = "understand"
+
+# Interactive feature panels
+
+feature = st.session_state.active_feature
+data = st.session_state.research_data
+
+if feature:
+    st.divider()
+
+    if feature == "explore":
+        st.markdown("## ✳ Explore your curiosity")
+        st.write("Need inspiration? Here are some research ideas.")
+
+        suggestions = [
+            "How artificial intelligence is changing cybersecurity",
+            "The future of quantum computing",
+            "AI in smart cities and traffic management",
+            "How deepfakes affect digital trust",
+            "The role of blockchain in digital identity",
+            "How machine learning detects cyber threats"
+        ]
+
+        for suggestion in suggestions:
+            if st.button(suggestion, key=f"topic_{suggestion}"):
+                st.session_state.selected_topic = suggestion
+                st.rerun()
+
+        if st.session_state.get("selected_topic"):
+            st.info(
+                f"Your selected topic: "
+                f"{st.session_state.selected_topic}"
+            )
+            st.write("Copy this topic into the research box above.")
+
+    elif feature == "discover":
+        st.markdown("## ⌕ Discover your sources")
+
+        if data and data.get("sources"):
+            for i, source in enumerate(data["sources"], 1):
+                st.markdown(f"### {i}. {source['title']}")
+                st.write(source["information"])
+
+                if source["url"]:
+                    st.markdown(f"[Read original source ↗]({source['url']})")
+
+                st.divider()
+        else:
+            st.info(
+                "No sources yet. Generate a research report first "
+                "to explore its web sources."
+            )
+
+    elif feature == "understand":
+        st.markdown("## ↗ Understand your research")
+
+        if data and data.get("report"):
+            st.markdown(data["report"])
+
+            st.download_button(
+                "↓ Download your research report",
+                data=data["report"],
+                file_name="curio_research_report.md",
+                mime="text/markdown",
+                use_container_width=True
+            )
+        else:
+            st.info(
+                "Your research report will appear here after "
+                "you generate one."
+            )
 
 st.markdown("""
 <div class="footer">
     CURIO ✳ MADE FOR THE ENDLESSLY CURIOUS
 </div>
 """, unsafe_allow_html=True)
-
-
-                   
