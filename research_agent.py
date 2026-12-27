@@ -1,5 +1,4 @@
 
-import os
 from crewai import Agent, Task, Crew, LLM
 from ddgs import DDGS
 
@@ -21,12 +20,9 @@ def search_web(topic):
     return "\n\n".join(results)
 
 
-def generate_research_report(topic):
-    api_key = os.getenv("GEMINI_API_KEY")
-
+def generate_research_report(topic, api_key):
     if not api_key:
         raise ValueError("Gemini API key is not configured.")
-
     llm = LLM(
         model="gemini/gemini-2.5-flash",
         api_key=api_key
